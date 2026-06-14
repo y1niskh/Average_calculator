@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Moyenne Universitaire</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0e;--s1:#111118;--s2:#18181f;
+  --border:#26262f;--border2:#32323d;
+  --accent:#e8a020;--accent2:#f5c842;--accentDim:rgba(232,160,32,.12);
+  --text:#eeeef5;--muted:#6a6a80;--muted2:#3a3a4a;
+  --success:#52d68a;--danger:#f06060;--info:#60a8f0;--r:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;padding-bottom:80px}
+
+/* HEADER */
+.header{background:linear-gradient(160deg,#14100a,#0c0c14);border-bottom:1px solid var(--border);padding:28px 20px 22px;text-align:center;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 100% at 50% -10%,rgba(232,160,32,.1),transparent);pointer-events:none}
+.header-icon{font-size:2rem;display:block;margin-bottom:6px}
+.header h1{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;background:linear-gradient(120deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{color:var(--muted);font-size:.8rem;margin-top:4px}
+
+.wrap{max-width:580px;margin:0 auto;padding:22px 16px}
+
+/* STEP BAR */
+.stepbar{display:flex;align-items:center;margin-bottom:6px}
+.sdot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--muted);background:var(--s1);flex-shrink:0;transition:all .3s}
+.sdot.active{border-color:var(--accent);color:var(--accent);background:var(--accentDim)}
+.sdot.done{border-color:var(--success);color:var(--success);background:rgba(82,214,138,.1)}
+.sline{flex:1;height:2px;background:var(--border);transition:background .4s}
+.sline.done{background:var(--success)}
+.slabels{display:flex;justify-content:space-between;margin-bottom:24px}
+.slabels span{font-size:.65rem;color:var(--muted);flex:1;text-align:center}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.card-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CHOICE CARDS */
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+.choice-card{background:var(--s2);border:2px solid var(--border);border-radius:12px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .25s}
+.choice-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.choice-card.selected{border-color:var(--accent);background:var(--accentDim)}
+.choice-card .cc-icon{font-size:1.8rem;margin-bottom:8px;display:block}
+.choice-card .cc-title{font-size:.9rem;font-weight:700}
+.choice-card .cc-desc{font-size:.72rem;color:var(--muted);margin-top:4px}
+
+/* SEM INPUT MODE */
+.sem-mode-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.sem-mode-btn{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .2s;font-size:.72rem;color:var(--muted);font-family:inherit}
+.sem-mode-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sem-mode-btn.selected{border-color:var(--accent);color:var(--accent);background:var(--accentDim);font-weight:600}
+.sem-mode-btn .smb-icon{font-size:1.1rem;display:block;margin-bottom:4px}
+
+/* SEM BLOCK */
+.sem-block{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}
+.sem-block-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sem-badge{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 12px;border-radius:20px}
+.sem-badge.s1{background:rgba(96,168,240,.12);color:var(--info);border:1px solid rgba(96,168,240,.25)}
+.sem-badge.s2{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.25)}
+.sem-block-title{font-size:.85rem;font-weight:600}
+
+/* FIELDS */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+input[type=text],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:.88rem;padding:9px 13px;outline:none;transition:border-color .2s,box-shadow .2s;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
+input::placeholder{color:var(--muted2)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,160,32,.09)}
+input.err{border-color:var(--danger)!important}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* MODULE ROW */
+.mod-row{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:8px;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.mod-row-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mod-tag{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accentDim);color:var(--accent);padding:2px 9px;border-radius:20px}
+.live-avg{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--s1);color:var(--muted);border:1px solid var(--border);transition:all .3s}
+.live-avg.ok{background:rgba(82,214,138,.1);color:var(--success);border-color:rgba(82,214,138,.25)}
+.live-avg.bad{background:rgba(240,96,96,.1);color:var(--danger);border-color:rgba(240,96,96,.25)}
+.btn-rm{background:none;border:1px solid var(--border2);border-radius:6px;color:var(--muted);cursor:pointer;font-size:.72rem;padding:3px 9px;transition:all .2s;font-family:inherit}
+.btn-rm:hover{border-color:var(--danger);color:var(--danger)}
+
+/* FORMULA */
+.formula{background:var(--accentDim);border:1px solid rgba(232,160,32,.18);border-radius:8px;padding:8px 14px;font-size:.75rem;color:var(--accent2);font-family:'JetBrains Mono',monospace;text-align:center;margin-bottom:12px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:600;padding:11px 18px;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#c07010);color:#fff;box-shadow:0 4px 20px rgba(232,160,32,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(232,160,32,.42)}
+.btn-secondary{background:var(--s2);border:1px solid var(--border2);color:var(--text)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost{background:transparent;border:2px dashed var(--border2);color:var(--muted);width:100%;padding:9px;font-size:.8rem;border-radius:10px}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btns .btn{flex:1;min-width:110px}
+
+/* RESULT */
+.result-hero{text-align:center;padding:32px 20px 24px;background:linear-gradient(160deg,#14100a,#0c0c14);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;position:relative;overflow:hidden}
+.result-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 120%,rgba(232,160,32,.07),transparent);pointer-events:none}
+.rh-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+.rh-score{font-family:'JetBrains Mono',monospace;font-size:4rem;font-weight:700;letter-spacing:-.04em;line-height:1}
+.rh-score.pass{background:linear-gradient(135deg,var(--success),#30c870);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rh-score.fail{background:linear-gradient(135deg,var(--danger),#c03030);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rh-denom{font-size:.85rem;color:var(--muted);margin-top:4px}
+.rh-mention{font-size:.9rem;font-weight:600;margin-top:10px}
+.progbar{height:6px;background:var(--border2);border-radius:3px;margin-top:14px;overflow:hidden}
+.progbar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.progbar-fill.pass{background:linear-gradient(90deg,var(--success),#30c870)}
+.progbar-fill.fail{background:linear-gradient(90deg,var(--danger),#c03030)}
+
+/* SEM RESULT BLOCK */
+.sem-res-block{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.sem-res-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sem-res-avg{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700}
+.sem-res-avg.pass{color:var(--success)}.sem-res-avg.fail{color:var(--danger)}
+.mod-res{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:8px}
+.mod-res:last-child{margin-bottom:0}
+.mod-res-top{display:flex;justify-content:space-between;align-items:flex-start}
+.mod-res-name{font-size:.85rem;font-weight:600}
+.mod-res-coeff{font-size:.68rem;color:var(--muted);margin-top:1px}
+.mod-res-score{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700}
+.mod-res-score.pass{color:var(--success)}.mod-res-score.fail{color:var(--danger)}
+.mod-res-detail{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.mod-res-detail b{color:var(--text);font-family:'JetBrains Mono',monospace}
+
+/* YEAR FORMULA BOX */
+.year-formula{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-around;text-align:center;gap:10px}
+.yf-item .yf-val{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700}
+.yf-item .yf-label{font-size:.68rem;color:var(--muted);margin-top:2px}
+.yf-op{font-size:1.4rem;color:var(--muted);font-weight:300}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:10px 20px;font-size:.82rem;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:transform .3s ease;z-index:999;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--success);color:var(--success)}.toast.err{border-color:var(--danger);color:var(--danger)}
+
+.page{display:none}.page.active{display:block}
+.hidden{display:none!important}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-icon">🎓</span>
+  <h1>Moyenne Universitaire</h1>
+  <p>Semestre ou Année — calcul pondéré par coefficients</p>
+</div>
+
+<!-- ══ PAGE 0 : CHOIX MODE ══ -->
+<div class="page active" id="pg-mode">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title">📐 Type de calcul</div>
+    <div class="choice-grid">
+      <div class="choice-card" id="cc-sem" onclick="selectMode('semestre')">
+        <span class="cc-icon">📅</span>
+        <div class="cc-title">Semestre</div>
+        <div class="cc-desc">Calcule la moyenne d'un seul semestre</div>
+      </div>
+      <div class="choice-card" id="cc-year" onclick="selectMode('annee')">
+        <span class="cc-icon">📆</span>
+        <div class="cc-title">Année</div>
+        <div class="cc-desc">Calcule S1, S2 puis la moyenne annuelle</div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn btn-primary" onclick="goFromMode()">Continuer →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE 1 : SEMESTRE SIMPLE ══ -->
+<div class="page" id="pg-sem">
+<div class="wrap">
+  <div class="stepbar">
+    <div class="sdot active">1</div><div class="sline"></div><div class="sdot">2</div>
+  </div>
+  <div class="slabels"><span>Notes</span><span>Résultats</span></div>
+
+  <div class="card">
+    <div class="card-title">📚 Modules du semestre</div>
+    <div class="formula">Moy. module = Examen × 0.6 + TD × 0.4</div>
+    <div id="sem-mods-list"></div>
+    <button class="btn btn-ghost" onclick="addMod('sem')">+ Ajouter un module</button>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-secondary" onclick="showPage('pg-mode')">← Retour</button>
+    <button class="btn btn-primary" onclick="calcSemestre()">Calculer →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE 2 : ANNÉE ══ -->
+<div class="page" id="pg-year">
+<div class="wrap">
+  <div class="stepbar">
+    <div class="sdot active">1</div><div class="sline"></div><div class="sdot">2</div>
+  </div>
+  <div class="slabels"><span>Notes</span><span>Résultats</span></div>
+
+  <!-- SEMESTRE 1 -->
+  <div class="sem-block">
+    <div class="sem-block-header">
+      <span class="sem-badge s1">Semestre 1</span>
+      <span class="sem-block-title">Comment veux-tu saisir S1 ?</span>
+    </div>
+    <div class="sem-mode-grid">
+      <div class="sem-mode-btn selected" id="sm-s1-avg" onclick="setSemMode(1,'avg')">
+        <span class="smb-icon">🔢</span>Moyenne déjà calculée
+      </div>
+      <div class="sem-mode-btn" id="sm-s1-mods" onclick="setSemMode(1,'mods')">
+        <span class="smb-icon">📝</span>Entrer les modules
+      </div>
+    </div>
+    <!-- Mode : moyenne directe -->
+    <div id="s1-avg-input">
+      <div class="field">
+        <label>Moyenne du Semestre 1 /20</label>
+        <input type="number" id="s1-direct-avg" placeholder="ex: 13.50" min="0" max="20" step="0.01"/>
+      </div>
+    </div>
+    <!-- Mode : modules -->
+    <div id="s1-mods-input" class="hidden">
+      <div class="formula">Moy. module = Examen × 0.6 + TD × 0.4</div>
+      <div id="s1-mods-list"></div>
+      <button class="btn btn-ghost" style="margin-top:4px" onclick="addMod('s1')">+ Ajouter un module</button>
+    </div>
+  </div>
+
+  <!-- SEMESTRE 2 -->
+  <div class="sem-block">
+    <div class="sem-block-header">
+      <span class="sem-badge s2">Semestre 2</span>
+      <span class="sem-block-title">Comment veux-tu saisir S2 ?</span>
+    </div>
+    <div class="sem-mode-grid">
+      <div class="sem-mode-btn selected" id="sm-s2-avg" onclick="setSemMode(2,'avg')">
+        <span class="smb-icon">🔢</span>Moyenne déjà calculée
+      </div>
+      <div class="sem-mode-btn" id="sm-s2-mods" onclick="setSemMode(2,'mods')">
+        <span class="smb-icon">📝</span>Entrer les modules
+      </div>
+    </div>
+    <!-- Mode : moyenne directe -->
+    <div id="s2-avg-input">
+      <div class="field">
+        <label>Moyenne du Semestre 2 /20</label>
+        <input type="number" id="s2-direct-avg" placeholder="ex: 14.00" min="0" max="20" step="0.01"/>
+      </div>
+    </div>
+    <!-- Mode : modules -->
+    <div id="s2-mods-input" class="hidden">
+      <div class="formula">Moy. module = Examen × 0.6 + TD × 0.4</div>
+      <div id="s2-mods-list"></div>
+      <button class="btn btn-ghost" style="margin-top:4px" onclick="addMod('s2')">+ Ajouter un module</button>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-secondary" onclick="showPage('pg-mode')">← Retour</button>
+    <button class="btn btn-primary" onclick="calcAnnee()">Calculer →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE RÉSULTAT SEMESTRE ══ -->
+<div class="page" id="pg-res-sem">
+<div class="wrap">
+  <div class="stepbar">
+    <div class="sdot done">✓</div><div class="sline done"></div><div class="sdot active">2</div>
+  </div>
+  <div class="slabels"><span>Notes</span><span>Résultats</span></div>
+  <div id="res-sem-content"></div>
+  <div class="btns">
+    <button class="btn btn-secondary" onclick="showPage('pg-sem')">← Modifier</button>
+    <button class="btn btn-primary" onclick="resetAll()">↺ Nouveau calcul</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE RÉSULTAT ANNÉE ══ -->
+<div class="page" id="pg-res-year">
+<div class="wrap">
+  <div class="stepbar">
+    <div class="sdot done">✓</div><div class="sline done"></div><div class="sdot active">2</div>
+  </div>
+  <div class="slabels"><span>Notes</span><span>Résultats</span></div>
+  <div id="res-year-content"></div>
+  <div class="btns">
+    <button class="btn btn-secondary" onclick="showPage('pg-year')">← Modifier</button>
+    <button class="btn btn-primary" onclick="resetAll()">↺ Nouveau calcul</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let appMode = null; // 'semestre' | 'annee'
+let semMode = { 1: 'avg', 2: 'avg' }; // 'avg' | 'mods'
+
+let mods = { sem: [], s1: [], s2: [] };
+let uid = 0;
+
+// ══════════════════════════════════════════
+// MODE SELECTION
+// ══════════════════════════════════════════
+function selectMode(m) {
+  appMode = m;
+  document.getElementById('cc-sem').classList.toggle('selected', m === 'semestre');
+  document.getElementById('cc-year').classList.toggle('selected', m === 'annee');
+}
+
+function goFromMode() {
+  if (!appMode) { toast('Choisis un mode !', 'err'); return; }
+  if (appMode === 'semestre') {
+    if (!mods.sem.length) addMod('sem');
+    showPage('pg-sem');
+  } else {
+    if (!mods.s1.length) addMod('s1');
+    if (!mods.s2.length) addMod('s2');
+    showPage('pg-year');
+  }
+}
+
+// ══════════════════════════════════════════
+// SEMESTRE INPUT MODE (for year page)
+// ══════════════════════════════════════════
+function setSemMode(s, mode) {
+  semMode[s] = mode;
+  const other = mode === 'avg' ? 'mods' : 'avg';
+  document.getElementById(`sm-s${s}-avg`).classList.toggle('selected', mode === 'avg');
+  document.getElementById(`sm-s${s}-mods`).classList.toggle('selected', mode === 'mods');
+  document.getElementById(`s${s}-avg-input`).classList.toggle('hidden', mode !== 'avg');
+  document.getElementById(`s${s}-mods-input`).classList.toggle('hidden', mode !== 'mods');
+  if (mode === 'mods' && mods[`s${s}`].length === 0) addMod(`s${s}`);
+}
+
+// ══════════════════════════════════════════
+// MODULE ADD / REMOVE / RENDER
+// ══════════════════════════════════════════
+function addMod(ns) {
+  uid++;
+  mods[ns].push({ id: uid, name: '', coeff: '', exam: '', td: '' });
+  renderMods(ns);
+  setTimeout(() => document.getElementById(`mn-${ns}-${uid}`)?.focus(), 50);
+}
+
+function removeMod(ns, id) {
+  syncMods(ns);
+  mods[ns] = mods[ns].filter(m => m.id !== id);
+  renderMods(ns);
+}
+
+function syncMods(ns) {
+  mods[ns].forEach(m => {
+    m.name  = document.getElementById(`mn-${ns}-${m.id}`)?.value ?? m.name;
+    m.coeff = document.getElementById(`mc-${ns}-${m.id}`)?.value ?? m.coeff;
+    m.exam  = document.getElementById(`me-${ns}-${m.id}`)?.value ?? m.exam;
+    m.td    = document.getElementById(`mt-${ns}-${m.id}`)?.value ?? m.td;
+  });
+}
+
+function syncField(ns, id, key, val) {
+  const m = mods[ns].find(x => x.id === id);
+  if (m) m[key] = val;
+}
+
+function renderMods(ns) {
+  const el = document.getElementById(`${ns}-mods-list`);
+  if (!el) return;
+  if (!mods[ns].length) { el.innerHTML = ''; return; }
+  el.innerHTML = mods[ns].map((m, i) => `
+    <div class="mod-row">
+      <div class="mod-row-header">
+        <span class="mod-tag">Module ${i+1}</span>
+        <div style="display:flex;align-items:center;gap:7px">
+          <span class="live-avg" id="la-${ns}-${m.id}">—</span>
+          ${mods[ns].length > 1 ? `<button class="btn-rm" onclick="removeMod('${ns}',${m.id})">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="row2" style="margin-bottom:8px">
+        <div class="field">
+          <label>Nom du module</label>
+          <input type="text" id="mn-${ns}-${m.id}" placeholder="ex: Algorithmique"
+            value="${esc(m.name)}" oninput="syncField('${ns}',${m.id},'name',this.value)"/>
+        </div>
+        <div class="field">
+          <label>Coefficient</label>
+          <input type="number" id="mc-${ns}-${m.id}" placeholder="3" min="0.5" step="0.5"
+            value="${esc(m.coeff)}" oninput="syncField('${ns}',${m.id},'coeff',this.value)"/>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Examen /20</label>
+          <input type="number" id="me-${ns}-${m.id}" placeholder="0.00" min="0" max="20" step="0.25"
+            value="${esc(m.exam)}" oninput="syncField('${ns}',${m.id},'exam',this.value);liveAvg('${ns}',${m.id})"/>
+        </div>
+        <div class="field">
+          <label>TD /20</label>
+          <input type="number" id="mt-${ns}-${m.id}" placeholder="0.00" min="0" max="20" step="0.25"
+            value="${esc(m.td)}" oninput="syncField('${ns}',${m.id},'td',this.value);liveAvg('${ns}',${m.id})"/>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  mods[ns].forEach(m => liveAvg(ns, m.id));
+}
+
+function liveAvg(ns, id) {
+  const m = mods[ns].find(x => x.id === id);
+  if (!m) return;
+  const el = document.getElementById(`la-${ns}-${id}`);
+  if (!el) return;
+  const e = parseFloat(m.exam), t = parseFloat(m.td);
+  if (isNaN(e)||isNaN(t)) { el.textContent='—'; el.className='live-avg'; return; }
+  const avg = e*0.6+t*0.4;
+  el.textContent = avg.toFixed(2)+'/20';
+  el.className = 'live-avg '+(avg>=10?'ok':'bad');
+}
+
+// ══════════════════════════════════════════
+// CALCULATE SEMESTRE
+// ══════════════════════════════════════════
+function calcSemestre() {
+  syncMods('sem');
+  const { avg, results, err } = computeFromMods('sem');
+  if (err) { toast(err,'err'); return; }
+  renderResSem(avg, results);
+  showPage('pg-res-sem');
+}
+
+function computeFromMods(ns) {
+  const list = mods[ns];
+  if (!list.length) return { err: 'Ajoute au moins un module !' };
+  let totalP=0, totalC=0, results=[], hasErr=false;
+  list.forEach(m => {
+    const e=parseFloat(m.exam),t=parseFloat(m.td),c=parseFloat(m.coeff);
+    const eEl=document.getElementById(`me-${ns}-${m.id}`);
+    const tEl=document.getElementById(`mt-${ns}-${m.id}`);
+    const cEl=document.getElementById(`mc-${ns}-${m.id}`);
+    const nEl=document.getElementById(`mn-${ns}-${m.id}`);
+    [eEl,tEl,cEl,nEl].forEach(x=>x?.classList.remove('err'));
+    let ok=true;
+    if(!m.name.trim()){nEl?.classList.add('err');ok=false;}
+    if(isNaN(e)||e<0||e>20){eEl?.classList.add('err');ok=false;}
+    if(isNaN(t)||t<0||t>20){tEl?.classList.add('err');ok=false;}
+    if(isNaN(c)||c<=0){cEl?.classList.add('err');ok=false;}
+    if(!ok){hasErr=true;return;}
+    const avg=e*0.6+t*0.4;
+    totalP+=avg*c; totalC+=c;
+    results.push({name:m.name.trim(),coeff:c,exam:e,td:t,avg});
+  });
+  if(hasErr) return{err:'Vérifie les champs en rouge'};
+  if(!totalC) return{err:'Aucune donnée valide'};
+  return{avg:totalP/totalC,results};
+}
+
+// ══════════════════════════════════════════
+// CALCULATE ANNÉE
+// ══════════════════════════════════════════
+function calcAnnee() {
+  let s1Avg, s1Results=null, s2Avg, s2Results=null;
+
+  // S1
+  if (semMode[1]==='avg') {
+    s1Avg = parseFloat(document.getElementById('s1-direct-avg').value);
+    if (isNaN(s1Avg)||s1Avg<0||s1Avg>20) {
+      document.getElementById('s1-direct-avg').classList.add('err');
+      toast('Entre une moyenne valide pour S1','err'); return;
+    }
+    document.getElementById('s1-direct-avg').classList.remove('err');
+  } else {
+    syncMods('s1');
+    const res = computeFromMods('s1');
+    if (res.err) { toast('S1 : '+res.err,'err'); return; }
+    s1Avg = res.avg; s1Results = res.results;
+  }
+
+  // S2
+  if (semMode[2]==='avg') {
+    s2Avg = parseFloat(document.getElementById('s2-direct-avg').value);
+    if (isNaN(s2Avg)||s2Avg<0||s2Avg>20) {
+      document.getElementById('s2-direct-avg').classList.add('err');
+      toast('Entre une moyenne valide pour S2','err'); return;
+    }
+    document.getElementById('s2-direct-avg').classList.remove('err');
+  } else {
+    syncMods('s2');
+    const res = computeFromMods('s2');
+    if (res.err) { toast('S2 : '+res.err,'err'); return; }
+    s2Avg = res.avg; s2Results = res.results;
+  }
+
+  const annuelle = (s1Avg + s2Avg) / 2;
+  renderResYear(s1Avg, s1Results, s2Avg, s2Results, annuelle);
+  showPage('pg-res-year');
+}
+
+// ══════════════════════════════════════════
+// RENDER RESULTS
+// ══════════════════════════════════════════
+function renderResSem(avg, results) {
+  const pass=avg>=10, pct=(avg/20)*100, men=getMention(avg);
+  document.getElementById('res-sem-content').innerHTML =
+    heroHTML(avg,pass,pct,men,'Moyenne du Semestre') +
+    `<div class="card"><div class="card-title">📋 Détail par module</div>` +
+    results.map(m=>modResHTML(m)).join('') +
+    `</div>`;
+}
+
+function renderResYear(s1Avg, s1Res, s2Avg, s2Res, annuelle) {
+  const pass=annuelle>=10, pct=(annuelle/20)*100, men=getMention(annuelle);
+  let html = heroHTML(annuelle,pass,pct,men,'Moyenne Annuelle');
+
+  // Formula breakdown
+  html += `
+    <div class="year-formula">
+      <div class="yf-item">
+        <div class="yf-val" style="color:var(--info)">${s1Avg.toFixed(2)}</div>
+        <div class="yf-label">Semestre 1</div>
+      </div>
+      <div class="yf-op">+</div>
+      <div class="yf-item">
+        <div class="yf-val" style="color:#a78bfa">${s2Avg.toFixed(2)}</div>
+        <div class="yf-label">Semestre 2</div>
+      </div>
+      <div class="yf-op">÷ 2 =</div>
+      <div class="yf-item">
+        <div class="yf-val" style="color:${pass?'var(--success)':'var(--danger)'}">${annuelle.toFixed(2)}</div>
+        <div class="yf-label">Annuelle</div>
+      </div>
+    </div>
+  `;
+
+  // S1 detail
+  html += semResBlockHTML(1, s1Avg, s1Res);
+  // S2 detail
+  html += semResBlockHTML(2, s2Avg, s2Res);
+
+  document.getElementById('res-year-content').innerHTML = html;
+}
+
+function semResBlockHTML(n, avg, results) {
+  const pass=avg>=10;
+  let html=`
+    <div class="sem-res-block">
+      <div class="sem-res-header">
+        <span class="sem-badge s${n}">Semestre ${n}</span>
+        <span class="sem-res-avg ${pass?'pass':'fail'}">${avg.toFixed(2)}/20</span>
+      </div>
+  `;
+  if (results) {
+    html += results.map(m=>modResHTML(m)).join('');
+  } else {
+    html += `<p style="font-size:.78rem;color:var(--muted);text-align:center;padding:8px 0">Moyenne saisie directement</p>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function modResHTML(m) {
+  const mp=m.avg>=10;
+  return `
+    <div class="mod-res">
+      <div class="mod-res-top">
+        <div>
+          <div class="mod-res-name">${esc(m.name)}</div>
+          <div class="mod-res-coeff">Coefficient : ${m.coeff}</div>
+        </div>
+        <div class="mod-res-score ${mp?'pass':'fail'}">${m.avg.toFixed(2)}/20</div>
+      </div>
+      <div class="mod-res-detail">
+        <span>Exam : <b>${m.exam}</b></span>
+        <span>TD : <b>${m.td}</b></span>
+        <span><b>${m.exam}×0.6 + ${m.td}×0.4</b></span>
+      </div>
+      <div class="progbar" style="margin-top:8px">
+        <div class="progbar-fill ${mp?'pass':'fail'}" style="width:${(m.avg/20)*100}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+function heroHTML(avg, pass, pct, men, label) {
+  return `
+    <div class="result-hero">
+      <div class="rh-label">${label}</div>
+      <div class="rh-score ${pass?'pass':'fail'}">${avg.toFixed(2)}</div>
+      <div class="rh-denom">/ 20</div>
+      <div class="rh-mention" style="color:${men.color}">${men.icon} ${men.label}</div>
+      <div class="progbar"><div class="progbar-fill ${pass?'pass':'fail'}" style="width:${pct}%"></div></div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function getMention(m){
+  if(m>=18)return{label:'Excellent',icon:'🏆',color:'#ffd700'};
+  if(m>=16)return{label:'Très Bien',icon:'⭐',color:'var(--success)'};
+  if(m>=14)return{label:'Bien',icon:'✅',color:'var(--success)'};
+  if(m>=12)return{label:'Assez Bien',icon:'👍',color:'var(--info)'};
+  if(m>=10)return{label:'Passable',icon:'📘',color:'var(--accent2)'};
+  return{label:'Insuffisant',icon:'❌',color:'var(--danger)'};
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){
+  appMode=null; semMode={1:'avg',2:'avg'};
+  mods={sem:[],s1:[],s2:[]}; uid=0;
+  document.getElementById('cc-sem').classList.remove('selected');
+  document.getElementById('cc-year').classList.remove('selected');
+  document.getElementById('s1-direct-avg').value='';
+  document.getElementById('s2-direct-avg').value='';
+  setSemMode(1,'avg'); setSemMode(2,'avg');
+  showPage('pg-mode');
+}
+
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast '+type+' show';
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+function esc(s){
+  return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
